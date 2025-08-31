@@ -25,25 +25,36 @@ public class Main {
             String path = inputLine.split(" ")[1];
             System.out.println("Path: " + path);
 
-            // HTTP Response is in the format "HTTP/1.1 <status code> <status message>\r\n\r\n"
-            // \r\n\r\n indicates the end of the response headers
             String responseMessage;
 
             if (path.equals("/")) {
-                responseMessage = "HTTP/1.1 200 OK\r\n\r\n";
+                responseMessage = httpResponseBuilder("200 OK", "Hello, World!");
             }
             else {
-                responseMessage = "HTTP/1.1 404 Not Found\r\n\r\n";
+                responseMessage = httpResponseBuilder("404 Not Found", "Not Found");
             }
 
             // Send response to client
             clientSocket.getOutputStream().write(responseMessage.getBytes());
-            System.out.println("Sent response" + responseMessage);
+            System.out.println("Sent response: " + responseMessage);
             clientSocket.close();
         }
 
         catch (IOException e) {
             System.out.println("IOException: " + e.getMessage());
         }
+    }
+
+    public static String httpResponseBuilder(String statusMessage, String body) {
+        String contentType = "Content-Type: text/plain\r\n";
+        String contentLength = "Content-Length: ";
+
+        return ("HTTP/1.1 " +
+                statusMessage + "\r\n" +
+                contentType + "\r\n" +
+                contentLength + body.length() + "\r\n" +
+                "\r\n" +
+                body
+        );
     }
 }
