@@ -3,6 +3,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args) {
@@ -18,12 +20,28 @@ public class Main {
 
             // Convert input stream from socket to a BufferedInputStream for easier parsing
             BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-            String inputLine = in.readLine();
-            System.out.println("Received request: " + inputLine);
 
-            // Parse the HTTP request line to get the path
-            String path = inputLine.split(" ")[1];
+            // Request line
+            String requestLine = in.readLine();
+            System.out.println("Received request: " + requestLine);
+            String path = requestLine.split(" ")[1];
             System.out.println("Path: " + path);
+
+            // Headers
+            Map<String, String> headers = new HashMap<>();
+            String headerLine;
+
+            while (((headerLine = in.readLine()) != null) && (!headerLine.isEmpty())) {
+                int colonIndex = headerLine.indexOf(":");
+
+                if (colonIndex > 0) {
+                    String key = headerLine.substring(0, colonIndex).trim();
+                    String value = headerLine.substring(colonIndex + 1).trim();
+
+                    headers.put(key, value);
+                }
+            }
+            System.out.println("Headers: " + headers);
 
             String responseMessage;
 
